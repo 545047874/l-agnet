@@ -16,8 +16,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test2": "node --test --experimental-strip-types src/model.ts",
-    "test": "node --test --experimental-strip-types src/loop.test.ts"
+    "test": "node --test --experimental-strip-types src/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

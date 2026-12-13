@@ -1,70 +1,15 @@
-import { OpenAI } from "openai/client";
-import type { Assistant, Model, Msg, Tool, ToolSpec } from "./types.ts";
-import type {
-  ChatCompletion,
-  ChatCompletionMessageParam,
-} from "openai/resources/chat/completions";
+import type { Assistant, Model, Tool, ToolSpec } from "./types.ts";
 
-process.loadEnvFile(".env");
-
-function toProviderMessages(messages: Msg[]): ChatCompletionMessageParam[] {
-  return messages.map((m) => {
-    if (m.role === "toolResult")
-      return {
-        role: "tool",
-        tool_call_id: m.toolCallId,
-        content: m.content,
-      };
-    if (m.role === "assistant")
-      return {
-        role: "assistant",
-        content: m.content,
-        ...(m.toolCalls.length > 0 && {
-          tool_calls: m.toolCalls.map((c) => ({
-            id: c.id,
-            type: "function",
-            function: {
-              name: c.name,
-              arguments: JSON.stringify(c.args),
-            },
-          })),
-        }),
-      };
-    return {
-      role: "user",
-      content: m.content,
-    };
-  });
-}
-
-const client = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: "https://api.deepseek.com",
-});
-
-export function deepseekModel(apiKey: string, model: string): Model {
-  return async ({ messages, tools }) => {
-    const completion = await client.chat.completions.create({
-      model: "deepseek-flash",
-      messages: toProviderMessages(messages),
-      tools: tools.map((s) => ({
-        type: "function",
-        function: {
-          name: s.name,
-          description: s.description,
-          parameters: s.parameters,
-        },
-      })),
-    });
-    const msg = completion.choices[0]?.message;
-    console.log("deepseekModel", JSON.stringify(msg, null, 2));
-    return {
-      content: msg.content ?? "",
-      toolCalls: (msg.tool_calls ?? []).map((c) => ({
-        id: c.id,
-        name: c.type,
-      })),
-    };
+/**
+ * Offline stand-in for a model: replays a scripted list of assistant replies in order.
+ * When the script runs out, the last reply is repeated so the runner can hit its turn limit.
+ */
+export function scriptedModel(script: Assistant[]): Model {
+  let index = 0;
+  return async () => {
+    const reply = script[Math.min(index, script.length - 1)];
+    index += 1;
+    return reply ?? { content: "", toolCalls: [] };
   };
 }
 
