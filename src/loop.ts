@@ -21,9 +21,20 @@ export async function run(
     // Every tool call must get exactly one result, matched by id, in request order.
     for (const call of reply.toolCalls) {
       const tool = tools[call.name];
-      const result = tool
-        ? await tool(call.args)
-        : { content: `unknown tool ${call.name}`, isError: true };
+      let result: { content: string; isError: boolean };
+      if (!tool) {
+        result = { content: `unknown tool ${call.name}`, isError: true };
+      } else {
+        // Tool failures must not escape run(): every call gets an isError toolResult (cf. Pi agent-loop.ts).
+        try {
+          result = await tool(call.args);
+        } catch (error) {
+          result = {
+            content: error instanceof Error ? error.message : String(error),
+            isError: true,
+          };
+        }
+      }
       messages.push({ role: "toolResult", ...result, toolCallId: call.id, name: call.name });
     }
   }

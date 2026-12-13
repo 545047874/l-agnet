@@ -8,6 +8,7 @@ import type {
 import {
   createDeepseekClient,
   deepseekModel,
+  toAssistant,
   type CompletionClient,
 } from "./deepseek.model.ts";
 import { createWriteTool, writeSpec } from "./fake.model.ts";
@@ -200,6 +201,16 @@ test("c.type !== function 时按协议不匹配处理：直接抛错，不伪装
     }),
     /unsupported tool_calls type "custom" \(id=call_custom\)/,
   );
+});
+
+test("(Q1) tool_calls 为畸形非数组时明确报错，不出现 .map is not a function", () => {
+  const completion = fakeCompletion();
+  const wire = completion as unknown as {
+    choices: { message: { tool_calls: unknown } }[];
+  };
+  wire.choices[0].message.tool_calls = "not-an-array";
+
+  assert.throws(() => toAssistant(completion), /tool_calls 必须是数组，实际为 string/);
 });
 
 test("completion 缺少 choices[0].message 时明确报错", async () => {

@@ -155,3 +155,6 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Agent 真实读写工具的固定沙箱（demo.ts 生成，内容由模型写入）
+sandbox/

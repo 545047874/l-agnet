@@ -102,9 +102,15 @@ export function toAssistant(completion: ChatCompletion): Assistant {
   if (!msg) {
     throw new Error("DeepSeek completion 缺少 choices[0].message，无法构造 assistant 回复");
   }
+  const toolCalls = msg.tool_calls ?? [];
+  if (!Array.isArray(toolCalls)) {
+    throw new Error(
+      `DeepSeek completion 的 choices[0].message.tool_calls 必须是数组，实际为 ${typeof toolCalls}`,
+    );
+  }
   return {
     content: msg.content ?? "",
-    toolCalls: (msg.tool_calls ?? []).map(toToolCall),
+    toolCalls: toolCalls.map(toToolCall),
   };
 }
 
