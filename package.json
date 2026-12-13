@@ -1,0 +1,26 @@
+{
+  "name": "l-agnet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A agent based on PI from scrach.",
+  "homepage": "https://github.com/545047874/l-agnet#readme",
+  "bugs": {
+    "url": "https://github.com/545047874/l-agnet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/545047874/l-agnet.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test2": "node --test --experimental-strip-types src/model.ts",
+    "test": "node --test --experimental-strip-types src/loop.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "openai": "^7.74.0"
+  }
+}
